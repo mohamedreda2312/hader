@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاضر — منصة الفعاليات</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">ح</span>
+        <span>حاضر</span>
+      </a>
+      <div class="header-actions">
+        <a href="/admin-login.html" class="btn btn-outline btn-sm">دخول المنظّم</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <h1>اكتشف الفعاليات القادمة وسجّل حضورك بسهولة</h1>
+        <p>ورش عمل، محاضرات تقنية، ولقاءات مجتمعية — اختر الفعالية المناسبة واحصل على كود تأكيد فوري.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="upcoming-heading">
+      <div class="section-header">
+        <h2 id="upcoming-heading" class="section-title">الفعاليات القادمة</h2>
+      </div>
+
+      <div id="events-alert" class="alert hidden" role="alert"></div>
+      <div id="events-loading" class="card empty-state">جاري تحميل الفعاليات...</div>
+      <div id="events-empty" class="card empty-state hidden">لا توجد فعاليات قادمة حاليًا.</div>
+      <div id="events-grid" class="events-grid hidden"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">منصة فعاليات «حاضر»</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/index.js"></script>
+</body>
+</html>
