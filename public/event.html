@@ -23,41 +23,72 @@
     <a href="/" class="back-link">&rarr; العودة للفعاليات القادمة</a>
 
     <div id="page-alert" class="alert hidden" role="alert"></div>
-    <div id="event-loading" class="card empty-state">جاري تحميل تفاصيل الفعالية...</div>
+
+    <div id="event-loading" class="card skeleton-card" aria-label="جاري التحميل">
+      <div class="skeleton-line w-40"></div>
+      <div class="skeleton-line w-90"></div>
+      <div class="skeleton-line w-70"></div>
+      <div class="skeleton-line w-100"></div>
+    </div>
 
     <div id="event-content" class="event-detail-layout hidden">
       <section class="card">
-        <div id="event-badge-wrap" style="margin-bottom: 10px;"></div>
-        <h1 id="event-title" style="margin: 0 0 12px; font-size: 1.45rem; font-weight: 800;"></h1>
+        <div id="event-badge-wrap" style="margin-bottom: 12px;"></div>
+        <h1 id="event-title" style="margin: 0 0 14px; font-size: clamp(1.3rem, 2.8vw, 1.65rem); font-weight: 800; line-height: 1.4;"></h1>
 
-        <div class="meta-list">
-          <div class="meta-item" id="event-date"></div>
-          <div class="meta-item" id="event-location"></div>
-          <div class="meta-item" id="event-seats"></div>
+        <div class="event-detail-meta-grid">
+          <div class="info-chip">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+            <div>
+              <div class="info-chip-label">التاريخ والوقت</div>
+              <div id="event-date" class="info-chip-value"></div>
+            </div>
+          </div>
+          <div class="info-chip">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <div>
+              <div class="info-chip-label">المكان</div>
+              <div id="event-location" class="info-chip-value"></div>
+            </div>
+          </div>
+          <div class="info-chip">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div>
+              <div class="info-chip-label">الأماكن المتاحة</div>
+              <div id="event-seats" class="info-chip-value"></div>
+            </div>
+          </div>
         </div>
 
-        <p id="event-description" class="event-description"></p>
+        <div id="event-meter-wrap"></div>
+
+        <div class="event-description-box">
+          <h2 style="margin: 0; font-size: 1.05rem; font-weight: 800;">عن الفعالية</h2>
+          <p id="event-description" class="event-description"></p>
+        </div>
       </section>
 
-      <section class="card">
-        <h2 style="margin: 0 0 14px; font-size: 1.2rem; font-weight: 800;">سجّل حضورك الآن</h2>
+      <section class="card sticky-panel">
+        <h2 style="margin: 0 0 4px; font-size: 1.2rem; font-weight: 800;">سجّل حضورك الآن</h2>
+        <p style="margin: 0 0 16px; font-size: 0.88rem; color: var(--text-muted);">أدخل بياناتك لحجز مقعدك والحصول على كود التأكيد فورًا.</p>
 
         <div id="reg-status-alert" class="alert hidden" role="alert"></div>
 
         <form id="register-form" novalidate>
           <div class="form-group">
             <label for="name" class="form-label">الاسم الكامل</label>
-            <input id="name" name="name" type="text" class="form-input" placeholder="مثال: أحمد محمد" required>
+            <input id="name" name="name" type="text" class="form-input" placeholder="مثال: أحمد محمد" autocomplete="name" required>
           </div>
 
           <div class="form-group">
             <label for="email" class="form-label">البريد الإلكتروني</label>
-            <input id="email" name="email" type="email" class="form-input" placeholder="name@example.com" dir="ltr" required>
+            <input id="email" name="email" type="email" class="form-input" placeholder="name@example.com" dir="ltr" autocomplete="email" required>
+            <div class="form-hint">يُسمح بالتسجيل مرة واحدة لكل بريد إلكتروني في الفعالية.</div>
           </div>
 
           <div class="form-group">
             <label for="phone" class="form-label">رقم الموبايل</label>
-            <input id="phone" name="phone" type="tel" class="form-input" placeholder="01012345678" dir="ltr" required>
+            <input id="phone" name="phone" type="tel" class="form-input" placeholder="01012345678" dir="ltr" autocomplete="tel" required>
           </div>
 
           <button id="submit-btn" type="submit" class="btn btn-primary btn-block">تأكيد التسجيل</button>

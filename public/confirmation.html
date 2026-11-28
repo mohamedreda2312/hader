@@ -18,20 +18,38 @@
 
   <main class="container page-main">
     <div class="card confirmation-wrap">
-      <div class="success-icon" aria-hidden="true">&#10003;</div>
-      <h1 style="margin: 0 0 8px; font-size: 1.45rem; font-weight: 800;">تم تأكيد تسجيلك بنجاح!</h1>
-      <p style="margin: 0; color: var(--text-muted);">احتفظ بكود التسجيل التالي لإبرازه عند الحضور.</p>
+      <div class="success-icon" aria-hidden="true">
+        <svg class="icon" style="width: 30px; height: 30px;" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h1 style="margin: 0 0 8px; font-size: 1.5rem; font-weight: 800;">تم تأكيد تسجيلك بنجاح!</h1>
+      <p style="margin: 0; color: var(--text-muted);">تم حجز مقعدك، احتفظ بكود التسجيل التالي لإبرازه عند الحضور.</p>
 
       <div class="code-box">
         <div class="code-label">كود التسجيل الخاص بك</div>
         <div id="reg-code" class="code-value">---</div>
+        <button id="copy-code-btn" type="button" class="btn btn-outline btn-sm">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <span>نسخ الكود</span>
+        </button>
       </div>
 
       <div id="summary-box" class="summary-box hidden">
-        <div id="sum-event" style="margin-bottom: 6px; font-weight: 700;"></div>
-        <div id="sum-date" style="margin-bottom: 4px; color: var(--text-muted);"></div>
-        <div id="sum-location" style="margin-bottom: 4px; color: var(--text-muted);"></div>
-        <div id="sum-attendee" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);"></div>
+        <div class="summary-row">
+          <span style="color: var(--text-muted); font-weight: 600;">الفعالية</span>
+          <span id="sum-event" style="font-weight: 700;"></span>
+        </div>
+        <div class="summary-row">
+          <span style="color: var(--text-muted); font-weight: 600;">التاريخ</span>
+          <span id="sum-date"></span>
+        </div>
+        <div class="summary-row">
+          <span style="color: var(--text-muted); font-weight: 600;">المكان</span>
+          <span id="sum-location"></span>
+        </div>
+        <div class="summary-row">
+          <span style="color: var(--text-muted); font-weight: 600;">المشارك</span>
+          <span id="sum-attendee"></span>
+        </div>
       </div>
 
       <a href="/" class="btn btn-primary btn-block">تصفح فعاليات أخرى</a>

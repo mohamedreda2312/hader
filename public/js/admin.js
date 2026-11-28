@@ -1,4 +1,5 @@
 let cachedEvents = [];
+let selectedEventId = null;
 
 document.addEventListener('DOMContentLoaded', initAdminDashboard);
 
@@ -8,9 +9,19 @@ async function initAdminDashboard() {
 
   setupEventForm();
   document.getElementById('logout-btn').addEventListener('click', handleLogout);
-  document.getElementById('cancel-edit-btn').addEventListener('click', resetFormToCreate);
-  document.getElementById('close-reg-btn').addEventListener('click', () => {
-    document.getElementById('registrations-panel').classList.add('hidden');
+  document.getElementById('open-create-btn').addEventListener('click', openCreateModal);
+  document.getElementById('close-modal-btn').addEventListener('click', closeEventModal);
+  document.getElementById('cancel-edit-btn').addEventListener('click', closeEventModal);
+  document.getElementById('close-reg-btn').addEventListener('click', closeRegistrationsPanel);
+
+  const modal = document.getElementById('event-modal');
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeEventModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+      closeEventModal();
+    }
   });
 
   await loadAdminEvents();
@@ -35,10 +46,29 @@ async function handleLogout() {
   window.location.replace('/admin-login.html');
 }
 
+function openCreateModal() {
+  document.getElementById('event-form').reset();
+  document.getElementById('event-id').value = '';
+  document.getElementById('form-heading').textContent = 'إضافة فعالية جديدة';
+  document.getElementById('save-event-btn').textContent = 'إضافة الفعالية';
+  clearAlert(document.getElementById('form-alert'));
+  document.getElementById('event-modal').classList.remove('hidden');
+  document.getElementById('title').focus();
+}
+
+function closeEventModal() {
+  document.getElementById('event-modal').classList.add('hidden');
+  clearAlert(document.getElementById('form-alert'));
+}
+
+function closeRegistrationsPanel() {
+  selectedEventId = null;
+  document.getElementById('registrations-panel').classList.add('hidden');
+  renderEventsList();
+}
+
 async function loadAdminEvents() {
   const loadingEl = document.getElementById('admin-events-loading');
-  const emptyEl = document.getElementById('admin-events-empty');
-  const listEl = document.getElementById('admin-events-list');
   const adminAlert = document.getElementById('admin-alert');
 
   try {
@@ -57,27 +87,35 @@ async function loadAdminEvents() {
 
     cachedEvents = Array.isArray(data.events) ? data.events : [];
     updateStats(cachedEvents);
-
-    if (cachedEvents.length === 0) {
-      listEl.classList.add('hidden');
-      emptyEl.classList.remove('hidden');
-      return;
-    }
-
-    emptyEl.classList.add('hidden');
-    listEl.innerHTML = '';
-    for (const event of cachedEvents) {
-      listEl.appendChild(createAdminEventItem(event));
-    }
-    listEl.classList.remove('hidden');
+    renderEventsList();
   } catch {
     loadingEl.classList.add('hidden');
     showAlert(adminAlert, 'حدث خطأ في الاتصال بالسيرفر.');
   }
 }
 
+function renderEventsList() {
+  const emptyEl = document.getElementById('admin-events-empty');
+  const listEl = document.getElementById('admin-events-list');
+
+  if (cachedEvents.length === 0) {
+    listEl.classList.add('hidden');
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  listEl.innerHTML = '';
+  for (const event of cachedEvents) {
+    listEl.appendChild(createAdminEventItem(event));
+  }
+  listEl.classList.remove('hidden');
+}
+
 function updateStats(events) {
   document.getElementById('stat-events').textContent = String(events.length);
+  const upcomingCount = events.filter((ev) => !ev.isExpired).length;
+  document.getElementById('stat-upcoming').textContent = String(upcomingCount);
   const totalRegs = events.reduce((sum, ev) => sum + (Number(ev.registeredCount) || 0), 0);
   document.getElementById('stat-registrations').textContent = String(totalRegs);
 }
@@ -85,16 +123,19 @@ function updateStats(events) {
 function createAdminEventItem(event) {
   const card = document.createElement('article');
   card.className = 'card admin-event-item';
+  if (selectedEventId === event._id) {
+    card.classList.add('is-selected');
+  }
 
   const info = document.createElement('div');
-  info.style.flex = '1 1 260px';
+  info.style.flex = '1 1 300px';
 
   const titleRow = document.createElement('div');
   titleRow.style.display = 'flex';
   titleRow.style.alignItems = 'center';
   titleRow.style.gap = '10px';
   titleRow.style.flexWrap = 'wrap';
-  titleRow.style.marginBottom = '8px';
+  titleRow.style.marginBottom = '10px';
 
   const title = document.createElement('h3');
   title.style.margin = '0';
@@ -109,13 +150,25 @@ function createAdminEventItem(event) {
   meta.className = 'meta-list';
 
   const dateLine = document.createElement('div');
-  dateLine.textContent = `التاريخ: ${formatArabicDate(event.date)}`;
+  dateLine.className = 'meta-item';
+  dateLine.appendChild(createIcon('calendar', true));
+  const dateText = document.createElement('span');
+  dateText.textContent = formatArabicDate(event.date);
+  dateLine.appendChild(dateText);
 
   const locLine = document.createElement('div');
-  locLine.textContent = `المكان: ${event.location}`;
+  locLine.className = 'meta-item';
+  locLine.appendChild(createIcon('pin', true));
+  const locText = document.createElement('span');
+  locText.textContent = event.location;
+  locLine.appendChild(locText);
 
   const seatsLine = document.createElement('div');
-  seatsLine.textContent = `المسجّلون: ${event.registeredCount} / ${event.capacity} (المتاح: ${event.remainingSeats})`;
+  seatsLine.className = 'meta-item';
+  seatsLine.appendChild(createIcon('users', true));
+  const seatsText = document.createElement('span');
+  seatsText.textContent = `المسجّلون: ${event.registeredCount} / ${event.capacity} (المتاح: ${event.remainingSeats})`;
+  seatsLine.appendChild(seatsText);
 
   meta.appendChild(dateLine);
   meta.appendChild(locLine);
@@ -130,19 +183,28 @@ function createAdminEventItem(event) {
   const viewBtn = document.createElement('button');
   viewBtn.type = 'button';
   viewBtn.className = 'btn btn-primary btn-sm';
-  viewBtn.textContent = `عرض المسجّلين (${event.registeredCount})`;
+  viewBtn.appendChild(createIcon('users', true));
+  const viewLabel = document.createElement('span');
+  viewLabel.textContent = `عرض المسجّلين (${event.registeredCount})`;
+  viewBtn.appendChild(viewLabel);
   viewBtn.addEventListener('click', () => loadEventRegistrations(event._id));
 
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
   editBtn.className = 'btn btn-outline btn-sm';
-  editBtn.textContent = 'تعديل';
+  editBtn.appendChild(createIcon('edit', true));
+  const editLabel = document.createElement('span');
+  editLabel.textContent = 'تعديل';
+  editBtn.appendChild(editLabel);
   editBtn.addEventListener('click', () => populateFormForEdit(event));
 
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
   deleteBtn.className = 'btn btn-danger btn-sm';
-  deleteBtn.textContent = 'حذف';
+  deleteBtn.appendChild(createIcon('trash', true));
+  const delLabel = document.createElement('span');
+  delLabel.textContent = 'حذف';
+  deleteBtn.appendChild(delLabel);
   deleteBtn.addEventListener('click', () => handleDeleteEvent(event));
 
   actions.appendChild(viewBtn);
@@ -171,23 +233,15 @@ function populateFormForEdit(event) {
 
   document.getElementById('form-heading').textContent = 'تعديل الفعالية';
   document.getElementById('save-event-btn').textContent = 'حفظ التعديلات';
-  document.getElementById('cancel-edit-btn').classList.remove('hidden');
   clearAlert(document.getElementById('form-alert'));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function resetFormToCreate() {
-  document.getElementById('event-form').reset();
-  document.getElementById('event-id').value = '';
-  document.getElementById('form-heading').textContent = 'إضافة فعالية جديدة';
-  document.getElementById('save-event-btn').textContent = 'إضافة الفعالية';
-  document.getElementById('cancel-edit-btn').classList.add('hidden');
-  clearAlert(document.getElementById('form-alert'));
+  document.getElementById('event-modal').classList.remove('hidden');
+  document.getElementById('title').focus();
 }
 
 function setupEventForm() {
   const form = document.getElementById('event-form');
   const formAlert = document.getElementById('form-alert');
+  const adminAlert = document.getElementById('admin-alert');
   const saveBtn = document.getElementById('save-event-btn');
 
   form.addEventListener('submit', async (e) => {
@@ -231,9 +285,9 @@ function setupEventForm() {
         return;
       }
 
-      resetFormToCreate();
-      showAlert(formAlert, data.message || 'تم الحفظ بنجاح.', 'success');
       saveBtn.disabled = false;
+      closeEventModal();
+      showAlert(adminAlert, data.message || 'تم الحفظ بنجاح.', 'success');
       await loadAdminEvents();
     } catch {
       showAlert(formAlert, 'حدث خطأ في الاتصال بالسيرفر.');
@@ -265,9 +319,8 @@ async function handleDeleteEvent(event) {
       return;
     }
 
-    const regPanel = document.getElementById('registrations-panel');
-    if (regPanel.dataset.eventId === event._id) {
-      regPanel.classList.add('hidden');
+    if (selectedEventId === event._id) {
+      closeRegistrationsPanel();
     }
 
     showAlert(adminAlert, data.message || 'تم حذف الفعالية بنجاح.', 'success');
@@ -280,6 +333,7 @@ async function handleDeleteEvent(event) {
 async function loadEventRegistrations(eventId) {
   const panel = document.getElementById('registrations-panel');
   const titleEl = document.getElementById('reg-panel-title');
+  const subtitleEl = document.getElementById('reg-panel-subtitle');
   const emptyEl = document.getElementById('reg-empty');
   const tableWrap = document.getElementById('reg-table-wrap');
   const tbody = document.getElementById('reg-tbody');
@@ -302,10 +356,13 @@ async function loadEventRegistrations(eventId) {
       return;
     }
 
-    panel.dataset.eventId = eventId;
-    titleEl.textContent = `المسجّلون في: ${data.event.title}`;
+    selectedEventId = eventId;
+    renderEventsList();
 
     const registrations = Array.isArray(data.registrations) ? data.registrations : [];
+    titleEl.textContent = `المسجّلون في: ${data.event.title}`;
+    subtitleEl.textContent = `إجمالي المسجّلين: ${registrations.length} من أصل ${data.event.capacity} مقعد`;
+
     tbody.innerHTML = '';
 
     if (registrations.length === 0) {
@@ -317,6 +374,7 @@ async function loadEventRegistrations(eventId) {
         const tr = document.createElement('tr');
 
         const tdName = document.createElement('td');
+        tdName.style.fontWeight = '700';
         tdName.textContent = reg.name;
 
         const tdEmail = document.createElement('td');
@@ -332,7 +390,7 @@ async function loadEventRegistrations(eventId) {
         const tdCode = document.createElement('td');
         tdCode.dir = 'ltr';
         tdCode.style.textAlign = 'right';
-        tdCode.style.fontWeight = '700';
+        tdCode.style.fontWeight = '800';
         tdCode.style.color = 'var(--primary)';
         tdCode.textContent = reg.code;
 

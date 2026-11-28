@@ -21,8 +21,11 @@
 
   <main class="container page-main">
     <div class="card auth-wrap">
-      <h1 style="margin: 0 0 8px; font-size: 1.4rem; font-weight: 800;">دخول لوحة المنظّم</h1>
-      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 0.94rem;">
+      <div class="auth-icon-badge" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h1 style="margin: 0 0 6px; font-size: 1.4rem; font-weight: 800;">دخول لوحة المنظّم</h1>
+      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 0.92rem;">
         أدخل كلمة مرور الأدمن لإدارة الفعاليات ومتابعة المسجّلين.
       </p>
 
@@ -31,7 +34,10 @@
       <form id="login-form" novalidate>
         <div class="form-group">
           <label for="password" class="form-label">كلمة المرور</label>
-          <input id="password" name="password" type="password" class="form-input" placeholder="أدخل كلمة مرور الأدمن" dir="ltr" required>
+          <div class="input-wrap">
+            <input id="password" name="password" type="password" class="form-input" style="padding-inline-end: 66px;" placeholder="أدخل كلمة مرور الأدمن" dir="ltr" autocomplete="current-password" required>
+            <button id="toggle-pw" type="button" class="toggle-pw-btn" aria-label="إظهار أو إخفاء كلمة المرور">إظهار</button>
+          </div>
         </div>
 
         <button id="login-btn" type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>

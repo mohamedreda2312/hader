@@ -40,11 +40,14 @@ function renderEventDetails(event) {
   badgeWrap.appendChild(getAvailabilityBadge(event));
 
   document.getElementById('event-title').textContent = event.title;
-  document.getElementById('event-date').textContent = `التاريخ والوقت: ${formatArabicDate(event.date)}`;
-  document.getElementById('event-location').textContent = `المكان: ${event.location}`;
-  document.getElementById('event-seats').textContent =
-    `الأماكن المتاحة: ${event.remainingSeats} من أصل ${event.capacity}`;
+  document.getElementById('event-date').textContent = formatArabicDate(event.date);
+  document.getElementById('event-location').textContent = event.location;
+  document.getElementById('event-seats').textContent = `${event.remainingSeats} من أصل ${event.capacity}`;
   document.getElementById('event-description').textContent = event.description;
+
+  const meterWrap = document.getElementById('event-meter-wrap');
+  meterWrap.innerHTML = '';
+  meterWrap.appendChild(createCapacityMeter(event));
 }
 
 function setupRegistrationForm(event) {
@@ -55,9 +58,11 @@ function setupRegistrationForm(event) {
   if (event.isExpired) {
     showAlert(statusAlert, 'عذرًا، انتهى موعد هذه الفعالية ولا يمكن التسجيل فيها.', 'warning');
     submitBtn.disabled = true;
+    submitBtn.textContent = 'انتهى موعد التسجيل';
   } else if (event.remainingSeats <= 0) {
     showAlert(statusAlert, 'عذرًا، اكتملت جميع الأماكن المتاحة في هذه الفعالية.', 'warning');
     submitBtn.disabled = true;
+    submitBtn.textContent = 'اكتملت الأماكن';
   }
 
   form.addEventListener('submit', async (e) => {
@@ -71,7 +76,7 @@ function setupRegistrationForm(event) {
     };
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'جاري التسجيل...';
+    submitBtn.textContent = 'جاري تأكيد التسجيل...';
 
     try {
       const { ok, data } = await apiRequest(`/api/events/${encodeURIComponent(event._id)}/register`, {
