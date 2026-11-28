@@ -70,7 +70,8 @@ textarea {
   justify-content: space-between;
   gap: 12px;
   min-height: 64px;
-  padding: 10px 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
   flex-wrap: wrap;
 }
 
