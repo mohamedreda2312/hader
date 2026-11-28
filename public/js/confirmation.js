@@ -14,24 +14,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const codeEl = document.getElementById('reg-code');
   const summaryBox = document.getElementById('summary-box');
+  const copyBtn = document.getElementById('copy-code-btn');
+
+  let finalCode = '';
 
   if (parsed && parsed.registration && (!codeFromUrl || parsed.registration.code === codeFromUrl)) {
-    codeEl.textContent = parsed.registration.code;
+    finalCode = parsed.registration.code;
+    codeEl.textContent = finalCode;
     if (parsed.event) {
-      document.getElementById('sum-event').textContent = `الفعالية: ${parsed.event.title}`;
-      document.getElementById('sum-date').textContent = `التاريخ: ${formatArabicDate(parsed.event.date)}`;
-      document.getElementById('sum-location').textContent = `المكان: ${parsed.event.location}`;
+      document.getElementById('sum-event').textContent = parsed.event.title;
+      document.getElementById('sum-date').textContent = formatArabicDate(parsed.event.date);
+      document.getElementById('sum-location').textContent = parsed.event.location;
     }
     document.getElementById('sum-attendee').textContent =
-      `المشارك: ${parsed.registration.name} (${parsed.registration.email})`;
+      `${parsed.registration.name} — ${parsed.registration.email}`;
     summaryBox.classList.remove('hidden');
+  } else if (codeFromUrl) {
+    finalCode = codeFromUrl;
+    codeEl.textContent = finalCode;
+  } else {
+    window.location.replace('/');
     return;
   }
 
-  if (codeFromUrl) {
-    codeEl.textContent = codeFromUrl;
-    return;
-  }
-
-  window.location.replace('/');
+  copyBtn.addEventListener('click', async () => {
+    if (!finalCode) return;
+    try {
+      await navigator.clipboard.writeText(finalCode);
+      const label = copyBtn.querySelector('span');
+      if (label) {
+        label.textContent = 'تم النسخ';
+        setTimeout(() => {
+          label.textContent = 'نسخ الكود';
+        }, 2000);
+      }
+    } catch {
+      // Clipboard fallback ignored silently
+    }
+  });
 });

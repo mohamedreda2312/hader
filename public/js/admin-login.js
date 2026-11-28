@@ -12,12 +12,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   const form = document.getElementById('login-form');
   const alertEl = document.getElementById('login-alert');
   const loginBtn = document.getElementById('login-btn');
+  const passwordInput = document.getElementById('password');
+  const togglePwBtn = document.getElementById('toggle-pw');
+
+  togglePwBtn.addEventListener('click', () => {
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+    togglePwBtn.textContent = isPassword ? 'إخفاء' : 'إظهار';
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert(alertEl);
 
-    const password = document.getElementById('password').value;
+    const password = passwordInput.value;
     loginBtn.disabled = true;
     loginBtn.textContent = 'جاري التحقق...';
 
